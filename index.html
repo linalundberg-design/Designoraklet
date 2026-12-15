@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Designoraklet</title>
+<meta name="claude:search" content="En lekfull orakelkortlek för designers. Man skriver en fråga om man vill, blandar leken, får fem kort slarvigt utspridda på bordet och vänder ett kort som visar ett visdomsord klätt i designspråk. Geometriska kortbaksidor med en stor halvmåne i sex färgkombinationer, framsidor i klarblått, tomatrött och syragrönt, stor typografi och kort som flippar, ungefär som tarot för formgivare. Går att växla mellan svenska och engelska.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efece4,#141414);--ink:light-dark(#111111,#f1eee6);--soft:light-dark(#6b675e,#a39f95);--line:light-dark(#d9d4c7,#2c2c2c);--blue:#2b2bff;--tomato:#ff4d2e;--acid:#d4ff3a;}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.55 "Space Grotesk",system-ui,sans-serif;overflow-x:clip;background:var(--bg)}
+body>*{position:relative;z-index:1}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+:root{accent-color:var(--tomato);caret-color:var(--tomato)}
+::selection{background:var(--tomato);color:#111}
+#q:focus,#q:focus-visible{outline:none;border-color:var(--ink);box-shadow:0 0 0 4px rgba(255,77,46,.35)}
+input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px var(--bg) inset;-webkit-text-fill-color:var(--ink)}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+/* Stjärnpekare: blå som standard, syragrön och vriden över klickbara saker */
+html,body{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 32 32'%3E%3Cpath d='M16 3Q16 16 29 16Q16 16 16 29Q16 16 3 16Q16 16 16 3Z' fill='%232b2bff' stroke='%23161616' stroke-width='1.6' stroke-linejoin='round' transform='rotate(0 16 16)'/%3E%3C/svg%3E") 24 24,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M16 3Q16 16 29 16Q16 16 16 29Q16 16 3 16Q16 16 16 3Z' fill='%232b2bff' stroke='%23161616' stroke-width='1.6' stroke-linejoin='round' transform='rotate(0 16 16)'/%3E%3C/svg%3E") 16 16,auto}
+button,label,a,.card,.card *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 32 32'%3E%3Cpath d='M16 3Q16 16 29 16Q16 16 16 29Q16 16 3 16Q16 16 16 3Z' fill='%23d4ff3a' stroke='%23161616' stroke-width='1.6' stroke-linejoin='round' transform='rotate(20 16 16)'/%3E%3C/svg%3E") 24 24,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M16 3Q16 16 29 16Q16 16 16 29Q16 16 3 16Q16 16 16 3Z' fill='%23d4ff3a' stroke='%23161616' stroke-width='1.6' stroke-linejoin='round' transform='rotate(20 16 16)'/%3E%3C/svg%3E") 16 16,pointer!important}
+#q{cursor:text}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between;padding-top:clamp(20px,3vw,36px);max-width:1240px;margin:0 auto}
+h1{font:800 clamp(34px,6vw,52px)/1.05 Unbounded,"Space Grotesk",sans-serif;margin:0;letter-spacing:-.02em}
+header p{margin:8px 0 0;color:var(--soft);max-width:46ch}
+.trow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.lang{display:flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden;height:34px}
+.lang button{border:0;background:transparent;padding:0 12px;font-weight:700;font-size:13px;cursor:pointer}
+.lang button.on{background:var(--ink);color:var(--bg)}
+.hl{background:var(--tomato);color:#111;padding:1px 4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;line-height:1.6}
+.ctl{display:flex;flex-wrap:nowrap;gap:10px;align-items:center;width:min(460px,100%)}
+#q{height:48px;flex:1 1 auto;width:auto;padding:0 16px;border:2px solid var(--ink);border-radius:999px;background:transparent;font-size:16px}
+#q::placeholder{color:var(--soft)}
+.go{flex:none;height:48px;padding:0 26px;border:0;border-radius:999px;background:var(--tomato);color:#111;font-weight:700;cursor:pointer;transition:transform .15s}
+.go{position:relative;z-index:2;transform-origin:85% 50%;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.go:hover{transform:rotate(-4deg) scale(1.32)}
+.go:active{transform:scale(.96)}
+</style>
+<div class="band">
+<header>
+  <div>
+    <div class="trow"><h1 id="ttl">Designoraklet</h1><div class="lang" role="group" aria-label="Språk / Language"><button id="lsv" data-l="sv">SV</button><button id="len" data-l="en">EN</button></div></div>
+    <p><span class="hl" id="intro">Tänk på en fråga, blanda och välj ett kort.</span></p>
+  </div>
+  <div class="ctl">
+    <input id="q" type="text" placeholder="Din fråga (valfritt)" autocomplete="off" maxlength="120">
+    <button class="go" id="go">Blanda</button>
+  </div>
+</header>
+</div>
+
+<style>
+#stage{position:relative;height:clamp(460px,68vh,720px);max-width:1240px;margin:20px auto 0;overflow:hidden;border-radius:28px;background:light-dark(#e6e1d4,#1c1c1c)}
+#hint{position:absolute;left:0;right:0;bottom:18px;text-align:center;color:var(--soft);font-weight:500;pointer-events:none;transition:opacity .3s}
+.card{position:absolute;left:0;top:0;width:var(--w,150px);height:calc(var(--w,150px)*1.6);padding:0;border:0;background:none;cursor:pointer;perspective:1200px;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(var(--s,1));transition:transform var(--t,.7s) var(--e,cubic-bezier(.22,1,.36,1)),width var(--t,.7s) var(--e,ease),height var(--t,.7s) var(--e,ease),opacity .4s;transition-delay:var(--d,0s);-webkit-tap-highlight-color:transparent}
+.in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.3,.4,1)}
+.flip .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:calc(var(--w,150px)*.08);backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 14px 30px -14px rgba(20,10,30,.55)}
+.back{background:#161616}
+.back svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.spread .card[data-i]:hover,.spread .card[data-i]:focus-visible{--s:1.08;--r:0deg;z-index:20}
+.front{transform:rotateY(180deg);display:flex;flex-direction:column;justify-content:space-between;padding:calc(var(--w,150px)*0.07);text-align:left;color:var(--fi);background:var(--fb)}
+.front.m{--fb:#2b2bff;--fi:#ffffff}
+.front.u{--fb:#ff4d2e;--fi:#111111}
+.front.l{--fb:#d4ff3a;--fi:#111111}.front.k{--fb:#ff9ccf;--fi:#111111}.front.d{--fb:#161616;--fi:#ffffff}
+.top{display:flex;justify-content:space-between;align-items:start;font-weight:500;font-size:max(10px,calc(var(--w,150px)*0.04));position:relative;z-index:1}
+.top b{font-weight:600}
+.front p{margin:0;font:700 calc(var(--w,150px)*0.086)/1.12 "Space Grotesk",sans-serif;letter-spacing:-.01em;position:relative;z-index:1}
+.front p.long{font-size:calc(var(--w,150px)*0.074)}
+.front p em{font-style:normal}
+.front svg{width:calc(var(--w,150px)*0.14);height:calc(var(--w,150px)*0.14);position:relative;z-index:1}
+.gone{opacity:0}
+</style>
+<div class="band">
+<div id="stage" aria-live="polite">
+  <div id="hint">Tryck på blanda eller på leken</div>
+</div>
+</div>
+
+<style>
+.bar{max-width:1240px;margin:0 auto;padding-block:18px 36px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;min-height:96px}
+#asked{margin:0;color:var(--soft);font-weight:500;max-width:60ch}
+#asked b{color:var(--ink);font-weight:600}
+.acts{display:flex;gap:10px;opacity:0;pointer-events:none;transition:opacity .3s}
+.acts.on{opacity:1;pointer-events:auto}
+.ghost{height:48px;padding:0 22px;border:2px solid var(--ink);border-radius:999px;background:transparent;font-weight:600;cursor:pointer}
+.ghost:hover{background:var(--ink);color:var(--bg)}
+.deck{display:flex;flex-wrap:wrap;gap:8px;font-weight:600;font-size:14px}
+.deck span{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;border:1px solid var(--line)}
+.deck i{width:12px;height:12px;border-radius:50%}
+</style>
+<div class="band">
+<div class="bar">
+  <p id="asked"></p>
+  <div class="acts" id="acts">
+    <button class="ghost" id="save">Spara</button>
+    <button class="go" id="again">Blanda igen</button>
+  </div>
+</div>
+</div>
+
+<style>
+.cred{max-width:1240px;margin:0 auto;padding:0 0 28px;font-size:13px;color:var(--soft)}
+</style>
+<footer class="band"><p class="cred" id="cred">På kul · © Lina Lundberg 2026</p></footer>
+
+<script>
+{
+const CATS={m:"Människa × Maskin",u:"UX",l:"Livet",k:"Kosmos",d:"Dagens"};
+const D=[
+["m","Empati går inte att autocompleta."],
+["m","Algoritmen vet vad folk klickar på. Du vet varför."],
+["m","AI hallucinerar. Du kallar det konceptfas. Ni har mer gemensamt än du tror."],
+["m","När allt kan genereras på tre sekunder blir omtanke det nya premium."],
+["m","Fler genererade alternativ ger inte ett bättre beslut, bara ett längre möte."],
+["u","Ditt empty state är också en första dejt."],
+["u","Tillgänglighet är inget edge case. Det är alla, någon gång."],
+["u","De bad om fler funktioner. De ville ha färre problem."],
+["l","Att vara responsiv är inte att vara formlös. Det är att veta vad som ska vara kvar när skärmen krymper."],
+["l","Ta bort allt du lagt till för att imponera. Det som blir kvar är du."],
+["l","Du saknar inte riktning, du saknar breadcrumbs. Titta bakåt, du har gått längre än du tror."],
+["l","Kärlek är någon som läser dina felmeddelanden med tålamod."],
+["l","Ctrl+Z finns inte här. Men versionshistoriken visar hur mycket du har vuxit."],
+["l","Filen arkiveras en dag. Dina komponenter lever vidare i andras projekt."],
+["l","Work in progress är det finaste man kan vara."],
+["l","Tiden är en laddningsindikator utan procent. Njut av animationen."],
+["l","Varje layout behöver något som håller ihop den. Kanske är det du."],
+["l","Du behöver inte vara pixelperfekt för att vara älskad."],
+["l","Vissa saker är inte trasiga. De är bara i ett annat breakpoint."],
+["l","Ge dig själv samma marginaler som du ger din typografi."],
+["l","Du får skala ner utan att förlora din upplösning."],
+["l","Livet har ingen auto layout. Du får dra i hörnen själv."],
+["l","Du är en hel typsnittsfamilj. Inte bara Regular."],
+["l","Ditt inre barn vill rita med kritor."],
+["l","Du är ingen moodboard. Du är hela konceptet."],
+["l","Ditt värde mäts inte i pixlar."],
+["u","Ibland är det bästa designbeslutet att fälla ner locket."],
+["k","Trust the grid."],
+["u","Andas. Det är whitespace för själen."],
+["k","Ditt kaos har ett grid. Du har bara inte hittat det än."],
+["l","Detach from instance. Ibland är det enda sättet."],
+["l","Spara ofta. Förlåt oftare."],
+["d","Din bästa idé ligger i papperskorgen. Gå och hämta den."],
+["u","Happy path är en myt. Planera för de ledsna stigarna."],
+["u","Vissa människor är dark patterns. Avsluta prenumerationen."],
+["k","Ensamhet är inte tomrum. Det är negative space med potential."],
+["l","Det är skuggorna som skulpterar formen."],
+["m","En drop shadow är bara ljus som tar en omväg."],
+["l","Gå ut och titta på ett träd."],
+["d","Ta en promenad."],
+["d","Ett leende är den bästa microinteractionen."],
+["l","Säg nej. Det är också ett designbeslut."],
+["l","Vissa dagar är du bara en placeholder. Det är OK."],
+["l","Du är redan i tillräckligt hög upplösning."],
+["l","Stanna upp. Livet har ingen autoplay."],
+["l","Ibland är det rätt att gå tillbaka till version 1."],
+["u","Multitasking är ett dark pattern."],
+["m","Om Claude tar ditt jobb, ta Claudes semester. Den används ändå inte."],
+["m","Claude säger ”jag kan ha fel”. Du säger ”det är bara en skiss”."],
+["d","Dagens färg är den du inte vågat använda."],
+["d","Idag får du vara en skiss. Imorgon får du vara en prototyp."],
+["d","Idag ska du rita något som ingen har beställt."],
+["d","Kolla din kontrast. Kolla sedan din hållning."]
+];
+/* Engelska versioner, i samma ordning som korten ovan. */
+const EN=["Empathy can't be autocompleted.", "The algorithm knows what people click on. You know why.", "AI hallucinates. You call it the concept phase. You have more in common than you think.", "When everything can be generated in three seconds, care becomes the new premium.", "More generated options don't make a better decision. Just a longer meeting.", "Your empty state is also a first date.", "Accessibility isn't an edge case. It's everyone, at some point.", "They asked for more features. They wanted fewer problems.", "Being responsive isn't being formless. It's knowing what should remain when the screen shrinks.", "Remove everything you added to impress. What's left is you.", "You're not lacking direction, you're lacking breadcrumbs. Look back. You've come further than you think.", "Love is someone who reads your error messages with patience.", "There's no Ctrl+Z here. But your version history shows how much you've grown.", "One day the file gets archived. Your components live on in other people's projects.", "Work in progress is the finest thing to be.", "Time is a loading indicator without a percentage. Enjoy the animation.", "Every layout needs something to hold it together. Maybe it's you.", "You don't have to be pixel perfect to be loved.", "Some things aren't broken. They're just at a different breakpoint.", "Give yourself the same margins you give your typography.", "You can scale down without losing your resolution.", "Life has no auto layout. You have to drag the corners yourself.", "You're a whole type family. Not just Regular.", "Your inner child wants to draw with crayons.", "You're not a moodboard. You're the whole concept.", "Your worth isn't measured in pixels.", "Sometimes the best design decision is to close the laptop.", "Trust the grid.", "Breathe. It's whitespace for the soul.", "Your chaos has a grid. You just haven't found it yet.", "Detach from instance. Sometimes it's the only way.", "Save often. Forgive more often.", "Your best idea is in the trash. Go get it.", "The happy path is a myth. Plan for the sad trails.", "Some people are dark patterns. Unsubscribe.", "Loneliness isn't emptiness. It's negative space with potential.", "It's the shadows that sculpt the form.", "A drop shadow is just light taking a detour.", "Go outside and look at a tree.", "Take a walk.", "A smile is the best microinteraction.", "Say no. That's a design decision too.", "Some days you're just a placeholder. That's OK.", "You're already in high enough resolution.", "Pause. Life has no autoplay.", "Sometimes it's right to go back to version 1.", "Multitasking is a dark pattern.", "If Claude takes your job, take Claude's vacation. It never uses it anyway.", "Claude says “I might be wrong”. You say “it's just a sketch”.", "Today's color is the one you haven't dared to use.", "Today you get to be a sketch. Tomorrow you get to be a prototype.", "Today, draw something nobody asked for.", "Check your contrast. Then check your posture."];
+const I18N={
+ sv:{title:'Designoraklet',intro:'Tänk på en fråga, blanda och välj ett kort.',ph:'Din fråga (valfritt)',go:'Blanda',again:'Blanda igen',save:'Spara',saved:'Sparat',fail:'Gick inte',hint:'Tryck på blanda eller på leken',cred:'På kul · © Lina Lundberg 2026',asked:'Du frågade: ',shuffling:'Leken blandas…',pick:'Välj det kort som drar i dig.',spoken:'Oraklet har talat.',hidden:'Dolt kort, tryck för att vända',label:'Designoraklet'},
+ en:{title:'Design Oracle',intro:'Think of a question, shuffle and pick a card.',ph:'Your question (optional)',go:'Shuffle',again:'Shuffle again',save:'Save',saved:'Saved',fail:"Didn't work",hint:'Tap shuffle or the deck',cred:'Just for fun · © Lina Lundberg 2026',asked:'You asked: ',shuffling:'Shuffling…',pick:'Pick the card that calls to you.',spoken:'The oracle has spoken.',hidden:'Hidden card, tap to turn',label:'Design Oracle'}};
+let lang=(()=>{try{const v=localStorage.getItem('designoraklet-lang');if(v)return v}catch(_){}return (navigator.language||'sv').toLowerCase().startsWith('sv')?'sv':'en'})();
+const L=k=>I18N[lang][k];
+const T=i=>lang==='en'?EN[i]:D[i][1];
+function setAsked(q){const el=document.getElementById('asked');el.innerHTML='';el.append(L('asked'));const b=document.createElement('b');b.textContent=(lang==='en'?'“':'”')+q+'”';el.append(b)}
+
+const GLYPH={
+m:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="10" r="1.3" fill="currentColor"/><circle cx="15" cy="10" r="1.3" fill="currentColor"/><path d="M8 15c2 2 6 2 8 0"/></svg>',
+u:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 8-6 2-2 6z"/></svg>',
+l:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-8-4.6-8-10a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.4-8 10-8 10z"/></svg>'
+};
+const VARS=[
+['#2b2bff','#161616','#ff4d2e','#d4ff3a','#d4ff3a','#efece4','#efece4'],
+['#ff9ccf','#161616','#2b2bff','#d4ff3a','#161616','#d4ff3a','#efece4'],
+['#d4ff3a','#2b2bff','#161616','#ff4d2e','#161616','#efece4','#161616'],
+['#efece4','#ff4d2e','#2b2bff','#ff9ccf','#ff4d2e','#efece4','#161616'],
+['#ff4d2e','#ff9ccf','#161616','#d4ff3a','#161616','#161616','#161616'],
+['#161616','#efece4','#d4ff3a','#ff4d2e','#d4ff3a','#161616','#ff4d2e']];
+const star=(x,y,r,c)=>'<path d="M'+x+' '+(y-r)+'Q'+x+' '+y+' '+(x+r)+' '+y+'Q'+x+' '+y+' '+x+' '+(y+r)+'Q'+x+' '+y+' '+(x-r)+' '+y+'Q'+x+' '+y+' '+x+' '+(y-r)+'Z" fill="'+c+'"/>';
+const backSVG=([a,b,c,d,sl,sr,f])=>'<svg viewBox="0 0 100 160" preserveAspectRatio="none"><rect width="50" height="160" fill="'+a+'"/><rect x="50" width="50" height="160" fill="'+b+'"/><path d="M50 40A40 40 0 0 0 50 120Z" fill="'+c+'"/><path d="M50 40A40 40 0 0 1 50 120Z" fill="'+d+'"/>'+star(80,24,6,sr)+star(20,137,5,sl)+'<circle cx="70" cy="140" r="1.4" fill="'+sr+'"/><circle cx="84" cy="128" r="1" fill="'+sr+'"/><circle cx="26" cy="26" r="1.2" fill="'+sl+'"/><rect x="5" y="5" width="90" height="150" rx="4" fill="none" stroke="'+f+'" stroke-width="1.2"/></svg>';
+const BACKS=VARS.map(backSVG);
+const randBack=()=>BACKS[Math.floor(Math.random()*BACKS.length)];
+/* Framsidans färg fördelas jämnt över leken, oberoende av grupp. */
+const FC=['m','u','l','k','d'];
+const MARK='<svg viewBox="0 0 24 24"><path d="M12 3Q12 12 21 12Q12 12 12 21Q12 12 3 12Q12 12 12 3Z" fill="currentColor"/></svg>';
+const META=['(skiss) (iteration)','(ljus) (luft)','(känsla) (form)','(människa) (maskin)','(idé) (kaos)','(paus) (puls)'];
+
+const stage=document.getElementById('stage'),hint=document.getElementById('hint'),acts=document.getElementById('acts'),asked=document.getElementById('asked'),qIn=document.getElementById('q');
+const DECK=16,EASE_SOFT='cubic-bezier(.45,0,.2,1)',EASE_OUT='cubic-bezier(.22,1,.36,1)';
+const SKEY='designoraklet-seen';
+function loadSeen(){try{const t=JSON.parse(localStorage.getItem(SKEY)||'[]');return new Set(D.map((d,i)=>t.includes(d[1])?i:-1).filter(i=>i>=0))}catch(_){return new Set()}}
+function saveSeen(){try{localStorage.setItem(SKEY,JSON.stringify([...seen].map(i=>D[i][1])))}catch(_){}}
+let lastTable=new Set(),lastQ='',tiltSide=Math.random()<.5?1:-1,seen=loadSeen(),state='idle',cards=[],picked=null,slots=[];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const nVal=()=>5;
+const W=()=>stage.clientWidth,H=()=>stage.clientHeight;
+
+/* Frågan styr dragningen: ord i frågan gör att kort i den gruppen dras oftare. Fortfarande slump, men den lutar åt rätt håll. */
+const KEYS={
+  m:['algorithm','generat','replace','tech','tool','ai','a.i','maskin','robot','prompt','gpt','chatgpt','claude','copilot','automat','generer','algoritm','teknik','verktyg','ersätt','bot','data','framtidens'],
+  u:['client','customer','button','feature','launch','boss','meeting','project','interview','screen','access','font','kund','användar','user','feedback','test','ux','ui','app','formulär','knapp','design','produkt','funktion','feature','lanser','release','deadline','chef','team','möte','projekt','research','intervju','flöde','skärm','tillgäng','figma','sprint','krav','prototyp','wireframe','layout','typsnitt','logga','logo','portfolio','presentation','pitch'],
+  l:['life','love','tired','energy','future','afraid','anxi','happy','sad','friend','family','relationship','job','quit','meaning','who','enough','sleep','alone','death','change','health','vacation','rest','fail','doubt','brave','dare','lost','crisis','heart','time','liv','kärlek','älsk','trött','ork','framtid','rädd','ångest','glad','lycklig','ledsen','vän','familj','relation','partner','jobb','byta','säga upp','mening','vem','tillräck','stress','sömn','själv','ensam','död','förändr','flytta','barn','hälsa','semester','vila','duktig','misslyck','tvivel','modig','våga','vilse','gå vidare','kris','hjärta','tid']
+};
+function leaning(q){
+  const words=q.toLowerCase().split(/[^a-zåäöé0-9.]+/).filter(Boolean),txt=' '+words.join(' ')+' ';
+  const hit={};
+  for(const c in KEYS)hit[c]=KEYS[c].some(k=>k.length<=3?words.includes(k):txt.includes(' '+k));
+  return hit;
+}
+function draw(n,q){
+  /* Bara kortet man vänder räknas som draget. Övriga går tillbaka in i leken. */
+  let cand=D.map((_,i)=>i).filter(i=>!seen.has(i));
+  if(cand.length<n){seen=new Set();saveSeen();cand=D.map((_,i)=>i)}
+  // Korten från förra bordet vilar en omgång, så att bordet känns nytt varje gång.
+  const rested=cand.filter(i=>!lastTable.has(i));
+  if(rested.length>=n)cand=rested;
+  const hit=leaning(q||''),any=Object.values(hit).some(Boolean),out=[];
+  for(let k=0;k<n;k++){
+    const wts=cand.map(i=>any&&hit[D[i][0]]?4:1),sum=wts.reduce((x,y)=>x+y,0);
+    let r=Math.random()*sum,j=0;
+    while((r-=wts[j])>0)j++;
+    out.push(cand.splice(Math.min(j,cand.length-1),1)[0]);
+  }
+  lastTable=new Set(out);
+  return out;
+}
+function place(el,x,y,r,w,o){
+  o=o||{};
+  el.style.setProperty('--x',x+'px');el.style.setProperty('--y',y+'px');el.style.setProperty('--r',r+'deg');
+  if(w)el.style.setProperty('--w',w+'px');
+  el.style.setProperty('--d',(o.d||0)+'s');
+  el.style.setProperty('--t',(o.t||.7)+'s');
+  el.style.setProperty('--e',o.e||EASE_OUT);
+}
+function make(i,decoy,v){
+  const b=document.createElement('button');
+  b.className='card';
+  if(decoy){
+    b.tabIndex=-1;b.setAttribute('aria-hidden','true');
+    b.innerHTML='<div class="in"><div class="face back">'+randBack()+'</div></div>';
+    return b;
+  }
+  const t=T(i);
+  b.setAttribute('aria-label',L('hidden'));
+  b.innerHTML='<div class="in"><div class="face back">'+(v==null?randBack():BACKS[v])+'</div><div class="face front '+FC[i%FC.length]+'"><div class="top"><span>'+L('label')+'</span><b>No. '+String(i+1).padStart(2,'0')+'</b></div><p'+(t.length>80?' class="long"':'')+'></p>'+MARK+'</div></div>';
+  const p=b.querySelector('p');
+  t.split(' ').forEach((wd,k)=>{
+    if(k)p.append(' ');
+    if(k&&Math.random()<.3){const e=document.createElement('em');e.textContent=wd;p.append(e)}else p.append(wd);
+  });
+  const f=b.querySelector('.front');
+  f.style.setProperty('--gx',rnd(25,75)+'%');f.style.setProperty('--gy',rnd(25,65)+'%');
+  f.style.setProperty('--gw',rnd(50,80)+'%');f.style.setProperty('--gh',rnd(32,55)+'%');
+  b.dataset.i=i;
+  return b;
+}
+/* Geometri: högen ligger till vänster på breda skärmar, nedtill på smala. Korten sprids i resten av ytan. */
+function geo(n){
+  const w=W(),h=H(),wide=false;
+  const dw=Math.min(140,w*.28);
+  let dx,dy,rx,ry,rw,rh;
+  if(wide){dx=Math.max(24,w*.04);dy=(h-dw*1.6)/2;rx=dx+dw+36;ry=16;rw=w-rx-20;rh=h-32}
+  else{dx=(w-dw)/2;dy=h-dw*1.6*.42;rx=14;ry=14;rw=w-28;rh=dy-ry-14}
+  const single=wide&&rw/(n*.86+.14)>=125;
+  const cols=single?n:Math.ceil(n/2),rows=Math.ceil(n/cols);
+  const cw=Math.max(78,Math.min(185,rw/(cols*.86+.14),rh/(rows*.8+.2)/1.6));
+  return {w,h,dw,dx,dy,rx,ry,rw,rh,cols,rows,cw};
+}
+function layout(n){
+  const w=W(),h=H();
+  let cw=Math.min(190,Math.max(104,w/(n+1.6)));
+  const cols=Math.max(2,Math.min(n,Math.floor((w-24)/(cw*.84)))),rows=Math.ceil(n/cols);
+  const maxH=(h-60)/(rows*.82+.18)/1.6;
+  if(cw>maxH)cw=Math.max(84,maxH);
+  const ch=cw*1.6,step=cw*.84,rstep=ch*.82,top=(h-20-(rows-1)*rstep-ch)/2;
+  return Array.from({length:n},(_,i)=>{
+    const r=Math.floor(i/cols),col=i%cols,inRow=Math.min(cols,n-r*cols);
+    const x0=(w-((inRow-1)*step+cw))/2;
+    return {x:x0+col*step+rnd(-cw*.1,cw*.1),y:top+r*rstep+rnd(-ch*.07,ch*.07),r:rnd(-12,12),w:cw};
+  });
+}
+function deckSpot(k,g){return {x:g.dx+rnd(-1.5,1.5),y:g.dy-k*.8,r:rnd(-3,3),w:g.dw}}
+function centerSpot(k){const w=Math.min(230,W()*.4,(H()-70)/1.6);return {x:(W()-w)/2+rnd(-2,2),y:(H()-w*1.6)/2-k*.8,r:rnd(-5,5),w}}
+
+function spawnDeck(ids){
+  const els=[];
+  for(let k=0;k<DECK-ids.length;k++)els.push(make(0,true));
+  // utdelningsordning: kort k på bordet = ids[n-1-k]. Olika färg på alla, och en eventuell dubblett hamnar aldrig bredvid sin tvilling.
+  const n=ids.length,perm=mix(BACKS.map((_,k)=>k)),vk=perm.slice(0,Math.min(n,perm.length));
+  while(vk.length<n){const bad=[vk[vk.length-1],vk[vk.length-2],vk[vk.length-3],vk[vk.length-4]];const ok=perm.filter(x=>!bad.includes(x));vk.push(ok[Math.floor(Math.random()*ok.length)])}
+  ids.forEach((id,j)=>els.push(make(id,false,vk[n-1-j])));
+  els.forEach((el,k)=>{const p=centerSpot(k);place(el,p.x,p.y,p.r,p.w,{t:.01});stage.appendChild(el)});
+  return els;
+}
+function idle(){
+  cards=spawnDeck([]);
+  cards.forEach(el=>el.addEventListener('click',shuffle));
+}
+async function flyAway(list){
+  list.forEach(el=>{
+    el.classList.add('gone');
+    place(el,parseFloat(el.style.getPropertyValue('--x'))+rnd(-140,140),H()+80,rnd(-70,70),0,{t:.6,e:'cubic-bezier(.5,0,.75,0)',d:rnd(0,.12)});
+  });
+  if(list.length)await wait(650);
+  list.forEach(el=>el.remove());
+}
+function scatter(list,spin,t,spread){
+  const w=W(),h=H(),bell=()=>Math.random()+Math.random()-1;
+  const order=mix(list.map((_,k)=>k));
+  list.forEach((el,k)=>{
+    const cw=parseFloat(el.style.getPropertyValue('--w')),ch=cw*1.6;
+    el.style.zIndex=order[k];
+    place(el,w/2-cw/2+bell()*w*spread,h/2-ch/2+bell()*h*spread*.7,rnd(-spin,spin),0,{t:rnd(t*.85,t*1.15),e:EASE_SOFT,d:rnd(0,.18)});
+  });
+}
+/* En enda mjuk virvel: korten kretsar runt mitten, går isär och dras ihop igen, utan avbrott. */
+function stir(list,T){
+  return new Promise(res=>{
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return res();
+    const w=W(),h=H(),cx=w/2,cy=h/2;
+    const P=list.map(el=>({el,cw:parseFloat(el.style.getPropertyValue('--w')),a:rnd(0,6.283),R:rnd(.14,.42),om:(Math.random()<.5?-1:1)*rnd(1.3,2.4),r0:parseFloat(el.style.getPropertyValue('--r'))||0,sp:rnd(-160,160),wob:rnd(0,6.283)}));
+    list.forEach(el=>{el.style.setProperty('--t','0s');el.style.setProperty('--d','0s')});
+    const t0=performance.now();
+    function frame(now){
+      const sec=(now-t0)/1000,t=Math.min(1,sec*1000/T),env=Math.sin(Math.PI*t)**2;
+      P.forEach(p=>{
+        const ang=p.a+p.om*sec,R=p.R*env*(.85+.15*Math.sin(sec*3+p.wob));
+        p.el.style.setProperty('--x',(cx-p.cw/2+Math.cos(ang)*R*w)+'px');
+        p.el.style.setProperty('--y',(cy-p.cw*.8+Math.sin(ang)*R*h*.75)+'px');
+        p.el.style.setProperty('--r',(p.r0+p.sp*Math.sin(Math.PI*t))+'deg');
+      });
+      if(t<1)requestAnimationFrame(frame);else res();
+    }
+    requestAnimationFrame(frame);
+  });
+}
+async function shuffle(){
+  if(state==='shuffling'||state==='reveal')return;
+  const prev=state;state='shuffling';
+  // Ny omgång: den förra frågan töms, men en nyskriven fråga får stå kvar.
+  if(prev==='done'&&qIn.value.trim()===lastQ)qIn.value='';
+  acts.classList.remove('on');stage.classList.remove('spread');
+  const q=qIn.value.trim();lastQ=q;
+  asked.innerHTML='';
+  if(q)setAsked(q);else asked.textContent=L('shuffling');
+
+  const n=nVal(),ids=draw(n,q);
+  if(prev==='idle'){
+    // första gången: byt idle-leken mot den riktiga på samma plats
+    cards.forEach(el=>el.remove());cards=spawnDeck(ids);
+  }else{
+    await flyAway(cards);picked=null;
+    cards=spawnDeck(ids);
+    cards.forEach(el=>el.classList.add('gone'));
+    stage.offsetWidth;
+    cards.forEach(el=>el.classList.remove('gone'));
+    await wait(250);
+  }
+  cards.forEach(el=>{if(el.dataset.i)el.addEventListener('click',()=>pick(el))});
+  stage.offsetWidth;
+
+  // två svepande blandningar över hela bordet
+  mix(cards.map((_,k)=>k)).forEach((z,k)=>cards[k].style.zIndex=z);
+  await stir(cards,2800);
+  cards.forEach((el,k)=>el.style.zIndex=k);
+
+  // samla ihop till en hög vid sidan
+  const g=geo(n);
+  cards.forEach((el,k)=>{const p=deckSpot(k,g);place(el,p.x,p.y,p.r,p.w,{t:.85,e:EASE_SOFT,d:k*.025})});
+  await wait(900+DECK*25);
+
+  // dela ut från toppen, ett i taget
+  slots=layout(n);
+  const real=cards.slice(-n).reverse();
+  real.forEach((el,k)=>{el.style.zIndex=10+k;const p=slots[k];place(el,p.x,p.y,p.r,p.w,{t:.75,d:k*.2})});
+  await wait(500+n*200);
+  const rest=cards.slice(0,cards.length-n);
+  rest.forEach((el,k)=>{el.classList.add('gone');place(el,parseFloat(el.style.getPropertyValue('--x')),parseFloat(el.style.getPropertyValue('--y'))+40,parseFloat(el.style.getPropertyValue('--r')),0,{t:.4,d:k*.01})});
+  await wait(450);
+  rest.forEach(el=>el.remove());
+  cards=real;
+  real.forEach(el=>el.style.setProperty('--d','0s'));
+  state='spread';stage.classList.add('spread');
+  if(!q)asked.textContent=L('pick');
+}
+async function pick(el){
+  if(state==='done'&&el===picked){shuffle();return}
+  if(state!=='spread')return;
+  state='reveal';stage.classList.remove('spread');picked=el;seen.add(+el.dataset.i);saveSeen();
+  const others=cards.filter(o=>o!==el);
+  flyAway(others);
+  el.style.zIndex=40;
+  const bw=Math.min(340,W()-40,(H()-36)/1.6);
+  tiltSide=-tiltSide;const tilt=tiltSide*rnd(3,7);el.dataset.tilt=tilt;
+  place(el,(W()-bw)/2,(H()-bw*1.6)/2,tilt,bw,{t:.7});
+  await wait(560);
+  el.classList.add('flip');
+  el.setAttribute('aria-label',T(+el.dataset.i));
+  await wait(500);
+  cards=[el];
+  acts.classList.add('on');
+  if(!qIn.value.trim())asked.textContent=L('spoken');
+  state='done';
+}
+document.getElementById('go').addEventListener('click',shuffle);
+document.getElementById('again').addEventListener('click',shuffle);
+qIn.addEventListener('keydown',e=>{if(e.key==='Enter')shuffle()});
+/* Spara: ritar det vända kortet som en PNG (1080 × 1350) på beige bakgrund. */
+const FCOL={m:['#2b2bff','#ffffff'],u:['#ff4d2e','#111111'],l:['#d4ff3a','#111111'],k:['#ff9ccf','#111111'],d:['#161616','#ffffff']};
+const saveBtn=document.getElementById('save');
+let dlNS,dlReady=false;
+if(window.claude&&window.claude.use){window.claude.use('downloads').then(ns=>{dlNS=ns;dlReady=true;if(!ns)saveBtn.style.display='none'}).catch(()=>{dlReady=true;saveBtn.style.display='none'})}
+function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function wrap(c,t,maxW){const out=[];let line='';t.split(' ').forEach(w=>{const tr=line?line+' '+w:w;if(c.measureText(tr).width>maxW&&line){out.push(line);line=w}else line=tr});if(line)out.push(line);return out}
+function cardPNG(){
+  const i=+picked.dataset.i,t=T(i),key=FC[i%FC.length],[bg,ink]=FCOL[key];
+  const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const c=cv.getContext('2d');
+  c.fillStyle='#efece4';c.fillRect(0,0,1080,1350);
+  const cw=720,ch=1152,p=50,tilt=(+picked.dataset.tilt||0)*Math.PI/180;
+  c.save();c.translate(540,640);c.rotate(tilt);c.translate(-cw/2,-ch/2);
+  c.shadowColor='rgba(0,0,0,.28)';c.shadowBlur=50;c.shadowOffsetY=24;
+  rrect(c,0,0,cw,ch,cw*.08);c.fillStyle=bg;c.fill();c.shadowColor='transparent';
+  c.fillStyle=ink;c.textBaseline='alphabetic';
+  c.font='500 30px "Space Grotesk",sans-serif';c.textAlign='left';c.fillText(L('label'),p,p+28);
+  c.font='600 30px "Space Grotesk",sans-serif';c.textAlign='right';c.fillText('No. '+String(i+1).padStart(2,'0'),cw-p,p+28);
+  const fs=t.length>80?53:62,lh=fs*1.12;c.font='700 '+fs+'px "Space Grotesk",sans-serif';c.textAlign='left';
+  const lines=wrap(c,t,cw-2*p),top=ch/2-lines.length*lh/2;
+  lines.forEach((l,k)=>c.fillText(l,p,top+fs*.9+k*lh));
+  const s=100/24;c.save();c.translate(p,ch-p-100);c.scale(s,s);c.beginPath();c.moveTo(12,3);c.quadraticCurveTo(12,12,21,12);c.quadraticCurveTo(12,12,12,21);c.quadraticCurveTo(12,12,3,12);c.quadraticCurveTo(12,12,12,3);c.closePath();c.fill();c.restore();
+  c.restore();
+  c.fillStyle='#6b675e';c.font='500 28px "Space Grotesk",sans-serif';c.textAlign='left';c.fillText(L('cred'),60,1300);
+  const bin=atob(cv.toDataURL('image/png').split(',')[1]),u8=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u8[k]=bin.charCodeAt(k);
+  return {u8,name:'designoraklet-no-'+String(i+1).padStart(2,'0')+'.png'};
+}
+saveBtn.addEventListener('click',async()=>{
+  if(!picked)return;
+  const {u8,name}=cardPNG(),flash=m=>{saveBtn.textContent=m;setTimeout(()=>saveBtn.textContent=L('save'),1800)};
+  if(dlNS){
+    try{await dlNS.save({filename:name,data:u8});flash(L('saved'))}
+    catch(err){flash(err&&err.code==='declined'?L('save'):L('fail'))}
+  }else if(!(window.claude&&window.claude.use)){
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u8],{type:'image/png'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);flash(L('saved'));
+  }else flash(L('fail'));
+});
+let rt;
+const ro=new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{
+  if(state==='spread'){
+    slots=layout(cards.length);
+    cards.forEach((el,k)=>{const p=slots[k];place(el,p.x,p.y,p.r,p.w)});
+  }else if(state==='done'&&picked){const bw=Math.min(340,W()-40,(H()-36)/1.6);place(picked,(W()-bw)/2,(H()-bw*1.6)/2,+picked.dataset.tilt||0,bw)}
+  else if(state==='idle'){cards.forEach((el,k)=>{const p=centerSpot(k);place(el,p.x,p.y,p.r,p.w,{t:.01})})}
+},120)});
+ro.observe(stage);
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.getElementById('ttl').textContent=L('title');document.title=L('title');
+  document.getElementById('intro').textContent=L('intro');
+  qIn.placeholder=L('ph');
+  document.getElementById('go').textContent=L('go');
+  document.getElementById('again').textContent=L('again');
+  saveBtn.textContent=L('save');
+  hint.textContent=L('hint');
+  document.getElementById('cred').textContent=L('cred');
+  document.getElementById('lsv').classList.toggle('on',lang==='sv');document.getElementById('len').classList.toggle('on',lang==='en');
+  document.querySelectorAll('.card[data-i]').forEach(el=>{const i=+el.dataset.i,t=T(i),p=el.querySelector('p'),sp=el.querySelector('.top span');if(sp)sp.textContent=L('label');if(p){p.textContent=t;p.classList.toggle('long',t.length>80)}el.setAttribute('aria-label',el.classList.contains('flip')?t:L('hidden'))});
+  if((state==='spread'||state==='done')&&lastQ)setAsked(lastQ);
+  else if(state==='done')asked.textContent=L('spoken');
+  else if(state==='spread')asked.textContent=L('pick');
+}
+document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.l;try{localStorage.setItem('designoraklet-lang',lang)}catch(_){}applyLang()}));
+applyLang();
+idle();
+}
+
+</script>
+</body>
+</html>
